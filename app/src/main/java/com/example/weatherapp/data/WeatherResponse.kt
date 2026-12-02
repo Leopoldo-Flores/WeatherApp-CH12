@@ -1,4 +1,5 @@
 package com.example.weatherapp.data
+
 // A "data class" is a lunchbox: it only holds values, it has no buttons or logic.
 // Each "val" is one labeled compartment. The labels MUST match the JSON labels.
 data class WeatherResponse(
@@ -10,18 +11,16 @@ data class WeatherResponse(
 
 // The "main" box from the JSON
 data class Main(
-    val temp: Double,   // Temp, Celsius or metric F
-    val humidity: Int,  // Percentage
+    val temp: Double,     // temperature, Celsius because we ask for metric
+    val humidity: Int     // humidity percent, 81 means 81%
 )
 
+// One item from the "weather" list
 data class Weather(
-    val description: String // "clear sky", "raining"
+    val description: String  // "clear sky", "light rain", ...
 )
 
+// The "wind" box from the JSON
 data class Wind(
-    val speed: Double // wind speed in meters per second
+    val speed: Double  // wind speed in meters per second
 )
-
-
-
-

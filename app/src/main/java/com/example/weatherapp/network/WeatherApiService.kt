@@ -19,4 +19,7 @@ interface WeatherApiService {
     // .isSuccessful = true for codes 200-299
     // .body()       = the filled-in WeatherResponse (or null)
     // .code()       = the status number: 200, 401, 404 ...
+    //https://api.openweathermap.org/      <- WEATHER_BASE_URL (Step 2)
+    //data/2.5/weather                     <- @GET path (this step)
+    //?q=London&appid=KEY&units=metric     <- the three @Query blanks (this step)
 }
