@@ -22,4 +22,5 @@ interface WeatherApiService {
     //https://api.openweathermap.org/      <- WEATHER_BASE_URL (Step 2)
     //data/2.5/weather                     <- @GET path (this step)
     //?q=London&appid=KEY&units=metric     <- the three @Query blanks (this step)
+    //https://api.openweathermap.org/data/2.5/weather?q=London&appid=KEY&units=metric
 }

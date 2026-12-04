@@ -31,6 +31,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+// ---- Class 2 import ----
+import android.util.Log
+
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +54,9 @@ fun WeatherScreen() {
     var cityResult by remember { mutableStateOf("City: --") }
     var tempResult by remember { mutableStateOf("Temperature: --") }
     var descResult by remember { mutableStateOf("Description: --") }
+    var windResult by remember { mutableStateOf("Wind Speed: --") }
+    var humidityResult by remember { mutableStateOf("Humidity: --") }
+    var isLoading by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -62,11 +68,13 @@ fun WeatherScreen() {
             modifier = Modifier.fillMaxWidth()
         )
         Button(
+            enabled = !isLoading,
             onClick = {
                 val trimmedCity = city.trim()
                 if (trimmedCity.isEmpty()) {
                     Toast.makeText(context, "Please enter a city name", Toast.LENGTH_SHORT).show()
                 } else {
+                    isLoading = true
                     scope.launch {
                         try {
                             val response = withContext(Dispatchers.IO) {
@@ -76,26 +84,44 @@ fun WeatherScreen() {
                                     units = AppConstants.UNITS
                                 )
                             }
+                            Log.d("WeatherApp", "Request URL: ${response.raw().request.url}")
+                            Log.d("WeatherApp", "Response code: ${response.code()}")
                             if (response.isSuccessful) {
-// ASSIGNMENT 1, part A (about 6 lines) -- see Hour 3
-                                // Open the lunchbox with response.body()
-                                // If it isn't null, fill cityResult, tempResult, descResult
+                                val weather = response.body()
+                                if (weather != null) {
+                                    cityResult = "City: ${weather.name}"
+                                    tempResult = "Temperature: ${weather.main.temp}°C"
+                                    descResult = "Description: ${weather.weather[0].description}"
+                                    // ASSIGNMENT 2 -- Steps 1, 2 go here
+                                    // 1. windResult line   2. humidityResult line   (copy the tempResult line)
+                                }
                             } else {
-// ASSIGNMENT 1, part B (1 line) -- see Hour 3
-                                // Toast: "City not found. Check the name and try again."
+                                when (response.code()) {
+                                    404 -> Toast.makeText(context, "City not found. Check the name and try again.", Toast.LENGTH_SHORT).show()
+                                    // ASSIGNMENT 2 -- Steps 3, 4 go here
+                                    // 3. a 401 line   4. a 429 line   (copy the 404 line, keep them above else)
+                                    // Invalid API key. Check AppConstants.kt. Too many searches. Wait a minute and try again
+                                    else -> Toast.makeText(context, "Something went wrong (code ${response.code()}).", Toast.LENGTH_SHORT).show()
+                                }
                             }
                         } catch (e: Exception) {
+                            // ASSIGNMENT 2 -- Step 5 goes here
+                            // 5. a Log.e line   (copy a Log.d line) update this toast line into a log e
                             Toast.makeText(context, "Network error. Check your connection.", Toast.LENGTH_SHORT).show()
+                        } finally {
+                            isLoading = false
                         }
                     }
                 }
             },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
         ) {
-            Text("Get Weather")
+            Text(if (isLoading) "Loading..." else "Get Weather")
         }
         Text(cityResult, fontSize = 20.sp, modifier = Modifier.padding(top = 24.dp))
         Text(tempResult, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
         Text(descResult, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
+        Text(windResult, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
+        Text(humidityResult, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
     }
 }
